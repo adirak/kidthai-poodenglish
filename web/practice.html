@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ซ้อมสัมภาษณ์ · KidThai PoodEnglish</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="practice.js"></script>
+</head>
+<body class="practice" data-mic="off" data-lang="en">
+<header>
+  <h1><img src="icon.svg" alt="" width="34" height="34"><span>KidThai PoodEnglish</span></h1>
+  <nav><a href="./">ประชุม</a><a href="practice.html" aria-current="page">ซ้อมสัมภาษณ์</a></nav>
+  <label class="toggle"><input type="checkbox" id="hide" role="switch">ซ่อนคำถาม</label>
+  <button id="restart" hidden>เริ่มรอบใหม่</button>
+</header>
+<main>
+  <section aria-label="ซ้อมสัมภาษณ์">
+    <p id="msg" class="notice" role="alert" hidden></p>
+    <div id="log" tabindex="0" aria-label="บทสัมภาษณ์">
+      <div class="empty" id="intro">
+        <p>เขาถามเป็นอังกฤษทีละข้อ เราตอบเป็นอังกฤษหรือไทยก็ได้<br>คำถามมาจากประวัติและประกาศงานใน private/knowledge</p>
+        <button id="begin">เริ่มซ้อม</button>
+      </div>
+    </div>
+    <form id="form" hidden>
+      <p id="live" aria-hidden="true"></p>
+      <textarea id="reply" rows="3" maxlength="4000" aria-label="คำตอบของเรา" placeholder="กดไมค์แล้วพูด หรือพิมพ์คำตอบ"></textarea>
+      <div class="tools">
+        <button type="button" id="mic"><svg aria-hidden="true"><use href="icons.svg#i-mic"/></svg><span>พูดตอบ</span></button>
+        <button type="button" id="switch" aria-label="สลับไปพูดไทย"><span class="to-en">อังกฤษ</span><span class="to-th">ไทย</span></button>
+        <button type="button" id="skip" class="quiet">ข้ามข้อนี้</button>
+        <button id="send" aria-label="ส่งคำตอบ" title="ส่งคำตอบ (Enter)"><svg aria-hidden="true"><use href="icons.svg#i-send"/></svg></button>
+      </div>
+    </form>
+  </section>
+</main>
+<footer>Chrome ส่งเสียงจากไมค์ไปถอดคำที่ Google · คำตอบกับคลังความรู้จะส่งไปที่ Claude · แอปนี้ไม่บันทึกเสียงหรือบทสนทนา ปิดหน้านี้แล้วบทซ้อมหายไป</footer>
+</body>
+</html>

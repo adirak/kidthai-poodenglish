@@ -26,8 +26,16 @@ profile.cov
 go.work
 go.work.sum
 
-# env file
+# env file (secrets)
 .env
+.env.*
+!.env.example
+
+# Personal data - never commit
+private/
+
+# Local build output
+/kidthai-poodenglish
 
 # Editor/IDE
 # .idea/

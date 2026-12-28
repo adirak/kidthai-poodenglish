@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KidThai PoodEnglish</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-mic="off" data-lang="en">
+<header>
+  <h1><img src="icon.svg" alt="" width="34" height="34"><span>KidThai PoodEnglish</span></h1>
+  <nav><a href="./" aria-current="page">ประชุม</a><a href="practice.html">ซ้อมสัมภาษณ์</a></nav>
+  <p id="mic-state" role="status">ไมค์ปิดอยู่</p>
+  <button id="power"><svg aria-hidden="true"><use href="icons.svg#i-mic"/></svg><span>เริ่มฟัง</span></button>
+  <button id="switch" aria-label="สลับไปพูดไทย">
+    <span class="to-en">ฟังอังกฤษ</span><span class="to-th">พูดไทย</span>
+  </button>
+</header>
+<main>
+  <section id="hear" aria-labelledby="hear-title">
+    <div class="bar">
+      <h2 id="hear-title">ฟังอีกฝ่าย</h2>
+      <button id="clear" class="quiet">ล้างจอ</button>
+    </div>
+    <p id="mic-msg" class="notice" role="alert" hidden></p>
+    <div id="tr-msg" class="notice info" role="status" hidden>
+      <span></span>
+      <progress max="1" value="0" hidden></progress>
+    </div>
+    <div id="chat" tabindex="0" aria-label="ข้อความที่ได้ยิน">
+      <p class="empty">กด “เริ่มฟัง” ครั้งเดียว<br>คำพูดอังกฤษจะขึ้นที่นี่ พร้อมคำแปลไทย</p>
+    </div>
+  </section>
+  <section id="say" aria-labelledby="say-title">
+    <div class="bar"><h2 id="say-title">ช่วยผมพูด</h2></div>
+    <p id="ai-msg" class="notice" role="alert" hidden></p>
+    <div id="cards" tabindex="0" aria-label="ประโยคอังกฤษที่ได้">
+      <p class="empty">พิมพ์หรือพูดสิ่งที่คิดเป็นไทย<br>แล้วพูดตามอังกฤษที่ขึ้นตรงนี้</p>
+    </div>
+    <div id="assist">
+      <button id="answer"><svg aria-hidden="true"><use href="icons.svg#i-idea"/></svg>แนะคำตอบ</button>
+      <label><input type="checkbox" id="auto" role="switch">อัตโนมัติ</label>
+      <p id="know" role="status"></p>
+    </div>
+    <div id="quick" role="group" aria-label="ประโยคลัด"></div>
+    <form id="form">
+      <p id="thai-live" aria-hidden="true"></p>
+      <textarea id="thai" rows="2" maxlength="2000" aria-label="สิ่งที่อยากพูด (ไทย)" placeholder="อยากพูดว่าอะไร พิมพ์ไทยได้เลย"></textarea>
+      <button id="send" aria-label="แปลเป็นอังกฤษ" title="แปลเป็นอังกฤษ (Enter)"><svg aria-hidden="true"><use href="icons.svg#i-send"/></svg></button>
+    </form>
+  </section>
+</main>
+<footer>Chrome ส่งเสียงจากไมค์ไปถอดคำที่ Google · ข้อความที่กดแปลจะส่งไปที่ Claude · เมื่อแนะคำตอบ จะส่งสิ่งที่ได้ยินล่าสุดกับคลังความรู้ไปที่ Claude ด้วย · แอปนี้ไม่บันทึกเสียงหรือบทสนทนา</footer>
+</body>
+</html>
