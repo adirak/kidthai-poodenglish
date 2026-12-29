@@ -1,4 +1,4 @@
-import { $, button, createSpeaker, el, notice, splitReply, streamReply } from './common.js';
+import { $, button, createSpeaker, el, missingInfo, notice, splitReply, streamReply } from './common.js';
 import { Listener, supported } from './speech.js';
 import { EnToThai } from './translator.js';
 
@@ -207,12 +207,13 @@ function addCard(source) {
       // English, then how to read it, then (for suggested answers) what it means.
       const parts = splitReply(text);
       follow(cards, () => {
-        en.textContent = parts.en;
+        en.textContent = parts.en || '…';
         read.textContent = parts.thai[0] ?? '';
         mean.textContent = parts.thai.slice(1).join(' ');
       });
     },
     finish() {
+      if (en.textContent === '…') throw new Error('อ่านคำตอบไม่ได้ ลองใหม่อีกครั้ง');
       follow(cards, () => act.replaceChildren(button('ฟังเสียงอ่าน', () => speak(en.textContent), 'sound')));
     },
     fail(message, retry) {
@@ -248,7 +249,6 @@ async function toEnglish(text, card = addCard(text)) {
 
 // ---- Suggested answers, from the user's own notes ----
 
-const NO_INFO = 'NO_INFO:';
 const QUESTION = /\?|\b(what|why|how|when|where|who|which|(can|could|do|did|does|have|are|were|would|will|should) (you|we|your)|is (it|there|that|this)|tell (me|us)|walk (me|us)|describe|explain)\b/i;
 let current = null; // the suggestion being written: { abort, card }
 
@@ -267,10 +267,10 @@ async function suggest() {
   let missing = false;
   try {
     await streamReply('/api/answer', { heard: lines }, (t) => {
-      const text = t.trimStart();
-      missing = text.startsWith(NO_INFO);
-      if (missing) card.info(`ไม่มีในคลังความรู้: ${text.slice(NO_INFO.length).trim()} พิมพ์ไทยเองด้านล่างได้เลย`);
-      else if (!NO_INFO.startsWith(text)) card.show(text);
+      const info = missingInfo(t);
+      missing = info !== undefined;
+      if (missing) card.info(`ไม่มีในคลังความรู้: ${info} พิมพ์ไทยเองด้านล่างได้เลย`);
+      else card.show(t);
     }, mine.abort.signal);
     if (!missing) card.finish();
   } catch (err) {

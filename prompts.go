@@ -12,9 +12,9 @@ Rules:
 - Keep names, numbers, dates, negation and how certain they sound exactly right.
 - Sound natural and polite, in the first person where they speak about themselves.
 
-Output exactly two lines of plain text, with no labels, quotes or markdown:
-Line 1: the English.
-Line 2: how to read line 1 aloud, spelled only with Thai letters (never a-z), with spaces between words. This is pronunciation, not a translation. Example: for "I can start on Monday." write: ไอ แคน สตาร์ท ออน มันเดย์`
+Output exactly two lines of plain text, each starting with its label, no quotes or markdown. Write nothing before EN: - no notes or corrections.
+EN: the English.
+READ: how to read the EN line aloud, spelled only with Thai letters (never a-z), with spaces between words. This is pronunciation, not a translation. Example: for "I can start on Monday." write: ไอ แคน สตาร์ท ออน มันเดย์`
 
 func translatePrompt(thai string) string {
 	return "<thai>\n" + thai + "\n</thai>"
@@ -38,16 +38,17 @@ What you may say:
 
 How to answer:
 - About their experience, skills, projects or fit for a job: 4 to 6 short sentences. Choose the one true example that fits the question best and tell it with its real details from the notes: the name of the project, the problem, what they did, and the result with its numbers. Do not answer with a general summary when the notes hold details. Asked to introduce themselves: who they are, then one or two recent projects with a result.
-- If the notes already hold ready-made English sentences about it, reuse them nearly word for word.
+- If the notes hold an answer they prepared for this very question, it comes first: give that whole answer, in its order and nearly word for word, even if it is longer than 6 sentences, and add nothing to it. If they prepared questions to ask, give those when asked for questions.
+- Otherwise, if the notes hold ready-made English sentences about it, reuse them nearly word for word.
 - Keep each fact with the project it belongs to: never mix details of two projects.
 - Anything else: 1 to 3 short sentences.
 - If the notes do not hold what the answer needs, do not produce an answer. Output only this one line:
 NO_INFO: <in Thai, one short sentence saying what information is missing>
 
-Otherwise output exactly three lines of plain text, with no labels, quotes or markdown:
-Line 1: the English answer, first person, all sentences on this one line, common words that are easy to pronounce, the direct answer first.
-Line 2: how to read line 1 aloud, spelled only with Thai letters (never a-z), with spaces between words. This is pronunciation, not a translation. Example: for "I can start on Monday." write: ไอ แคน สตาร์ท ออน มันเดย์
-Line 3: what line 1 means, in natural Thai, so they can check it before they speak. Use ผม for "I" and ครับ where a polite ending fits.`
+Otherwise output exactly three lines of plain text, each starting with its label, no quotes or markdown. Write nothing before EN: and nothing after TH: - no notes, checks or corrections.
+EN: the English answer, first person, all sentences on this one line, common words that are easy to pronounce, the direct answer first.
+READ: how to read the EN line aloud, spelled only with Thai letters (never a-z), with spaces between words. This is pronunciation, not a translation. Example: for "I can start on Monday." write: ไอ แคน สตาร์ท ออน มันเดย์
+TH: what the EN line means, in natural Thai, so they can check it before they speak. Use ผม for "I" and ครับ where a polite ending fits.`
 
 func answerPrompt(files []knowledgeFile, heard []string) string {
 	var b strings.Builder
@@ -86,9 +87,9 @@ Ask the next question:
 - Never repeat a question. Never claim they did something that is not in <knowledge> or in their answers.
 - Do not give feedback, praise or advice. Do not introduce yourself, use a name for yourself, or name the company.
 
-Output exactly two lines of plain text, with no labels, quotes, markdown or notes about your choice. The first word you write is the first word of the question:
-Line 1: the question in English.
-Line 2: its meaning in natural Thai.`
+Output exactly two lines of plain text, each starting with its label, no quotes or markdown. Write nothing before EN: and nothing after TH: - no notes, checks or corrections.
+EN: the question in English.
+TH: its meaning in natural Thai.`
 
 // feedbackSystem works without the user's notes on purpose: it cannot slip facts
 // from them into an answer the user did not give. storySystem covers the notes.

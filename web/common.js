@@ -56,15 +56,29 @@ export function createSpeaker(listener) {
   };
 }
 
-// Splits a reply into its English line and the Thai lines after it. The model
-// sometimes writes a note to itself first, so the English is the line right
-// before the first Thai one. Until Thai arrives, `ready` is false.
+// Splits a reply (EN:, then READ: and/or TH:) into its English and Thai lines.
+// The model sometimes writes notes to itself, or starts over: only the last EN:
+// block counts. `ready` turns true once Thai arrives, so the English is whole.
 export function splitReply(text) {
-  const lines = text.trim().split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const start = [...text.matchAll(/^\s*EN:/gm)].at(-1)?.index;
+  if (start !== undefined) {
+    const parts = [];
+    for (const line of text.slice(start).split('\n')) {
+      const m = line.match(/^\s*(?:EN|READ|TH):\s*(.*)$/);
+      if (m) parts.push(m[1].trim());
+      else if (line.trim()) parts.push(`${parts.pop()} ${line.trim()}`);
+    }
+    return { ready: parts.length > 1, en: parts[0], thai: parts.slice(1) };
+  }
+  // No labels: the English is the line right before the first Thai one.
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
   const thai = lines.findIndex((l) => /[\u0E00-\u0E7F]/.test(l));
-  if (thai < 1) return { ready: false, en: lines.at(-1) ?? '', thai: [] };
+  if (thai < 1) return { ready: false, en: '', thai: [] };
   return { ready: true, en: lines[thai - 1], thai: lines.slice(thai) };
 }
+
+// What the notes lack, when the model says it cannot answer from them.
+export const missingInfo = (text) => text.match(/^\s*NO_INFO:(.*)/m)?.[1].trim();
 
 // Reads the server's reply: one JSON object per line.
 export async function streamReply(url, body, onText, signal) {

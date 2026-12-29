@@ -1,4 +1,4 @@
-import { $, button, createSpeaker, el, notice, splitReply, streamReply } from './common.js';
+import { $, button, createSpeaker, el, missingInfo, notice, splitReply, streamReply } from './common.js';
 import { Listener, supported } from './speech.js';
 
 const log = $('log');
@@ -126,8 +126,6 @@ async function ask() {
 
 // ---- Help before answering, from the user's own notes ----
 
-const NO_INFO = 'NO_INFO:';
-
 function hintButton(b, asked) {
   const { signal } = round;
   // The last answers explain follow-ups such as "How did you do that?"
@@ -149,18 +147,19 @@ function hintButton(b, asked) {
     try {
       await streamReply('/api/answer', { heard }, (t) => {
         text = t.trim();
-        if (text.startsWith(NO_INFO)) {
+        const missing = missingInfo(text);
+        if (missing !== undefined) {
           en.textContent = '';
-          mean.textContent = `ไม่มีในคลังความรู้: ${text.slice(NO_INFO.length).trim()} ลองตอบเป็นไทยก่อนได้`;
-        } else if (!NO_INFO.startsWith(text)) {
+          mean.textContent = `ไม่มีในคลังความรู้: ${missing} ลองตอบเป็นไทยก่อนได้`;
+        } else {
           const parts = splitReply(text);
-          en.textContent = parts.en;
+          en.textContent = parts.en || '…';
           read.textContent = parts.thai[0] ?? '';
           mean.textContent = parts.thai.slice(1).join(' ');
         }
         follow();
       }, signal);
-      if (!text) throw new Error('ไม่ได้คำแนะนำกลับมา ลองใหม่อีกครั้ง');
+      if (en.textContent === '…') throw new Error('ไม่ได้คำแนะนำกลับมา ลองใหม่อีกครั้ง');
       if (en.textContent) {
         const act = el('div', 'act');
         act.append(button('ฟังเสียงอ่าน', () => speak(en.textContent), 'sound'));
