@@ -139,6 +139,11 @@ footer { padding: 10px 22px 12px; font-size: 13px; line-height: 1.5; color: var(
 .review { background: var(--well); border-radius: 16px; padding: 16px 20px; }
 .review h2 { color: var(--soft); }
 .review .act button { background: var(--panel); }
+.review dd { white-space: pre-line; }
+.hint { margin-top: 14px; background: var(--well); border-radius: 16px; padding: 14px 18px; }
+.hint h2 { color: var(--soft); }
+.hint .read { color: var(--th); font-size: 19px; }
+.hint .act button { background: var(--panel); }
 .review .read { color: var(--th); font-size: 19px; }
 dl { margin: 12px 0 0; }
 dt { font-weight: 700; font-size: 16px; }

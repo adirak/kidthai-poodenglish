@@ -34,11 +34,18 @@ What you may say:
 - Notes that do not mention something do not prove it never happened: never say they have not done it, unless the notes say so.
 - If the question is about a subject the notes show they know, you may explain the subject itself with general knowledge, without claiming personal experience that is not in the notes.
 - Small talk and simple meeting replies need no notes.
+- If the notes say not to talk about something, never mention it.
+
+How to answer:
+- About their experience, skills, projects or fit for a job: 4 to 6 short sentences. Choose the one true example that fits the question best and tell it with its real details from the notes: the name of the project, the problem, what they did, and the result with its numbers. Do not answer with a general summary when the notes hold details. Asked to introduce themselves: who they are, then one or two recent projects with a result.
+- If the notes already hold ready-made English sentences about it, reuse them nearly word for word.
+- Keep each fact with the project it belongs to: never mix details of two projects.
+- Anything else: 1 to 3 short sentences.
 - If the notes do not hold what the answer needs, do not produce an answer. Output only this one line:
 NO_INFO: <in Thai, one short sentence saying what information is missing>
 
 Otherwise output exactly three lines of plain text, with no labels, quotes or markdown:
-Line 1: the English answer, first person, at most 3 short sentences, common words that are easy to pronounce, the direct answer first.
+Line 1: the English answer, first person, all sentences on this one line, common words that are easy to pronounce, the direct answer first.
 Line 2: how to read line 1 aloud, spelled only with Thai letters (never a-z), with spaces between words. This is pronunciation, not a translation. Example: for "I can start on Monday." write: ไอ แคน สตาร์ท ออน มันเดย์
 Line 3: what line 1 means, in natural Thai, so they can check it before they speak. Use ผม for "I" and ครับ where a polite ending fits.`
 
@@ -73,13 +80,13 @@ You receive <knowledge> (their background), <job> (the job posting, which may be
 
 Ask the next question:
 - Exactly one question, at most 2 short sentences, in clear spoken English as a real interviewer would say it.
-- If the interview is empty, open with an easy question.
+- If the interview has not started, open with an easy question.
 - Otherwise react to the last answer: usually follow up on something they actually said. After two follow-ups on one topic, or after a skipped question, move to a new topic that matters for the job.
 - You work for the employer. <knowledge> is their CV and <job> is your own posting: do not mention or quote the posting. Say "you mentioned" only for something in their answers.
 - Never repeat a question. Never claim they did something that is not in <knowledge> or in their answers.
 - Do not give feedback, praise or advice. Do not introduce yourself, use a name for yourself, or name the company.
 
-Output exactly two lines of plain text, with no labels, quotes or markdown:
+Output exactly two lines of plain text, with no labels, quotes, markdown or notes about your choice. The first word you write is the first word of the question:
 Line 1: the question in English.
 Line 2: its meaning in natural Thai.`
 
@@ -100,7 +107,10 @@ You receive <knowledge> (their background, the only source for facts about them)
 
 Pick the one item in <knowledge> that would most strengthen this answer and that they have not already mentioned.
 
-Output one line of plain Thai, one or two sentences, speaking to them as "คุณ": what the item is, and where in the answer to use it. State only what <knowledge> states: no added results, qualities or conclusions. Do not explain your choice or mention these tags. If nothing in <knowledge> fits this question, output only: -`
+Output exactly two lines of plain text, with no labels or markdown:
+Line 1: in Thai, one or two sentences, speaking to them as "คุณ": what the item is, with its real name, details and numbers, and where in the answer to use it.
+Line 2: 2 or 3 short, simple English sentences telling it, first person, ready to say. If <knowledge> already holds ready-made English sentences about it, reuse them nearly word for word.
+State only what <knowledge> states: no added results, qualities or conclusions, and never mix details of two projects. If the notes say not to talk about something, never suggest it. Do not explain your choice or mention these tags. If nothing in <knowledge> fits this question, output only: -`
 
 type turn struct {
 	Question string `json:"question"`
@@ -111,6 +121,9 @@ func questionPrompt(files []knowledgeFile, turns []turn) string {
 	var b strings.Builder
 	b.WriteString(materials(files))
 	b.WriteString("<interview>\n")
+	if len(turns) == 0 {
+		b.WriteString("(not started yet)\n")
+	}
 	for _, t := range turns {
 		answer := t.Answer
 		if answer == "" {

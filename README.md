@@ -23,6 +23,7 @@
 
 **ซ้อมสัมภาษณ์**
 - ถามทีละข้อจากประวัติและประกาศงานของคุณ และถามต่อจากคำตอบ
+- คิดไม่ออก: กด "ช่วยคิดคำตอบ" ได้คำตอบตัวอย่างจากไฟล์ของคุณ พร้อมคำอ่านและคำแปล
 - หลังตอบ: อังกฤษที่ง่ายขึ้น จุดที่ควรปรับ 1 ข้อ และเรื่องจริงจากประวัติที่ควรหยิบมาเล่า
 
 ### ต้องมี
@@ -73,6 +74,7 @@ A web app that runs on your own Mac, for Thai speakers who know the answer but c
 
 **Interview practice**
 - One question at a time, based on your background and the job posting, with follow-ups on what you said.
+- Stuck? Press "ช่วยคิดคำตอบ" (help me answer) for a suggested answer from your own files, with a reading and its Thai meaning.
 - After each answer: simpler English, one thing to improve, and a true story from your background worth telling.
 
 ### Requirements

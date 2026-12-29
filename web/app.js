@@ -1,4 +1,4 @@
-import { $, button, createSpeaker, el, notice, streamReply } from './common.js';
+import { $, button, createSpeaker, el, notice, splitReply, streamReply } from './common.js';
 import { Listener, supported } from './speech.js';
 import { EnToThai } from './translator.js';
 
@@ -205,11 +205,11 @@ function addCard(source) {
   return {
     show(text) {
       // English, then how to read it, then (for suggested answers) what it means.
-      const [first, ...rest] = text.trimStart().split(/\n+/);
+      const parts = splitReply(text);
       follow(cards, () => {
-        en.textContent = first;
-        read.textContent = rest[0] ?? '';
-        mean.textContent = rest.slice(1).join(' ').trim();
+        en.textContent = parts.en;
+        read.textContent = parts.thai[0] ?? '';
+        mean.textContent = parts.thai.slice(1).join(' ');
       });
     },
     finish() {

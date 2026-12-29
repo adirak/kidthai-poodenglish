@@ -56,6 +56,16 @@ export function createSpeaker(listener) {
   };
 }
 
+// Splits a reply into its English line and the Thai lines after it. The model
+// sometimes writes a note to itself first, so the English is the line right
+// before the first Thai one. Until Thai arrives, `ready` is false.
+export function splitReply(text) {
+  const lines = text.trim().split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const thai = lines.findIndex((l) => /[\u0E00-\u0E7F]/.test(l));
+  if (thai < 1) return { ready: false, en: lines.at(-1) ?? '', thai: [] };
+  return { ready: true, en: lines[thai - 1], thai: lines.slice(thai) };
+}
+
 // Reads the server's reply: one JSON object per line.
 export async function streamReply(url, body, onText, signal) {
   let res;

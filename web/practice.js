@@ -1,4 +1,4 @@
-import { $, button, createSpeaker, el, notice, streamReply } from './common.js';
+import { $, button, createSpeaker, el, notice, splitReply, streamReply } from './common.js';
 import { Listener, supported } from './speech.js';
 
 const log = $('log');
@@ -99,12 +99,13 @@ async function ask() {
   try {
     await streamReply('/api/interview/question', { turns }, (t) => {
       text = t.trim();
-      const [first, ...rest] = text.split(/\n+/);
-      en.textContent = first;
-      th.textContent = rest.join(' ');
+      const parts = splitReply(text);
+      if (!parts.ready) return;
+      en.textContent = parts.en;
+      th.textContent = parts.thai.join(' ');
       if (!hidden) log.scrollTop = log.scrollHeight;
     }, signal);
-    if (!text) throw new Error('ไม่ได้คำถามกลับมา ลองใหม่อีกครั้ง');
+    if (!splitReply(text).ready) throw new Error('ไม่ได้คำถามกลับมา ลองใหม่อีกครั้ง');
   } catch (err) {
     if (!signal.aborted) fail(b, err, ask);
     return;
@@ -118,8 +119,63 @@ async function ask() {
     });
     b.act.append(show);
   }
+  b.act.append(hintButton(b, question));
   speak(question);
   showForm(true);
+}
+
+// ---- Help before answering, from the user's own notes ----
+
+const NO_INFO = 'NO_INFO:';
+
+function hintButton(b, asked) {
+  const { signal } = round;
+  // The last answers explain follow-ups such as "How did you do that?"
+  const heard = [...turns.slice(-2).flatMap((t) => [t.question, t.answer.slice(0, 1500)]), asked];
+  const ask = button('ช่วยคิดคำตอบ', async () => {
+    ask.disabled = true;
+    b.root.querySelector('.hint')?.remove();
+    const hint = el('div', 'hint');
+    const en = el('p', 'en', '…');
+    const read = el('p', 'read');
+    const mean = el('p', 'th');
+    en.lang = 'en';
+    hint.append(el('h2', '', 'ลองตอบแบบนี้'), en, read, mean);
+    b.root.append(hint);
+    // Once the answer is sent, the page follows the feedback instead.
+    const follow = () => { if (!$('form').hidden) hint.scrollIntoView({ block: 'nearest' }); };
+    follow();
+    let text = '';
+    try {
+      await streamReply('/api/answer', { heard }, (t) => {
+        text = t.trim();
+        if (text.startsWith(NO_INFO)) {
+          en.textContent = '';
+          mean.textContent = `ไม่มีในคลังความรู้: ${text.slice(NO_INFO.length).trim()} ลองตอบเป็นไทยก่อนได้`;
+        } else if (!NO_INFO.startsWith(text)) {
+          const parts = splitReply(text);
+          en.textContent = parts.en;
+          read.textContent = parts.thai[0] ?? '';
+          mean.textContent = parts.thai.slice(1).join(' ');
+        }
+        follow();
+      }, signal);
+      if (!text) throw new Error('ไม่ได้คำแนะนำกลับมา ลองใหม่อีกครั้ง');
+      if (en.textContent) {
+        const act = el('div', 'act');
+        act.append(button('ฟังเสียงอ่าน', () => speak(en.textContent), 'sound'));
+        hint.append(act);
+      }
+      ask.remove();
+    } catch (err) {
+      if (signal.aborted) return;
+      if (en.textContent === '…') en.textContent = '';
+      hint.append(el('p', 'err', err.message));
+      ask.disabled = false;
+    }
+    follow();
+  }, 'idea');
+  return ask;
 }
 
 const LABELS = { BETTER: 'better', READ: 'read', FIX: 'fix' };
