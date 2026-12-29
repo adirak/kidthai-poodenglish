@@ -176,7 +176,7 @@ func (s *server) nextQuestion(w http.ResponseWriter, r *http.Request) {
 // feedback improves the user's English. It does not get their notes.
 func (s *server) feedback(w http.ResponseWriter, r *http.Request) {
 	if t, ok := readTurn(w, r); ok {
-		s.relay(w, r, feedbackSystem, t.prompt())
+		s.relay(w, r, feedbackSystem, t.prompt()+"\n\n"+tenseReminder)
 	}
 }
 
@@ -187,7 +187,7 @@ func (s *server) story(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if files, ok := s.notes(w, r); ok {
-		s.relay(w, r, storySystem, materials(files)+t.prompt())
+		s.relay(w, r, storySystem, materials(files)+t.prompt()+"\n\n"+tenseReminder)
 	}
 }
 
