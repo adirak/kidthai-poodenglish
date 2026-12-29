@@ -157,6 +157,7 @@ dd { margin: 0 0 10px; }
 .practice[data-mic="on"][data-lang="en"] #mic { background: var(--en-fill); color: var(--on-fill); }
 .practice[data-mic="on"][data-lang="th"] #mic { background: var(--th-fill); color: var(--on-fill); }
 
+@media (max-width: 1000px) { h1 span { display: none; } }
 /* Narrow window beside a video call: both halves stay on screen. */
 @media (max-width: 860px) {
   header { flex-wrap: wrap; padding: 10px 12px; gap: 8px; }
@@ -175,9 +176,12 @@ dd { margin: 0 0 10px; }
   .toggle { font-size: 15px; }
   .turn .en { font-size: 22px; }
   .mine .en { font-size: 18px; }
-  #power, #switch { flex: 1; }
-  #switch { flex: 1.4; }
-  #switch span { flex: 1; padding: 4px 8px; }
+  /* Meeting page: menu and microphone state on top, the two buttons below. */
+  body:not(.practice) header { display: grid; grid-template-columns: 1fr 1fr auto; }
+  body:not(.practice) nav { grid-column: 1 / 3; }
+  #power { min-width: 0; padding: 6px 10px; }
+  body:not(.practice) #switch { grid-column: 2 / 4; }
+  #switch span { flex: 1 0 auto; padding: 4px 8px; }
   main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1.6fr); gap: 10px; padding: 0 12px; }
   section { padding: 8px 14px 12px; gap: 8px; border-radius: 16px; }
   .bar { min-height: 34px; }
