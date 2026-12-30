@@ -22,9 +22,10 @@ const (
 )
 
 type server struct {
-	claude    claude
-	backend   string // "api", "cli" or "none"
-	knowledge string // folder with the user's notes
+	claude      claude
+	backend     string      // "api", "cli" or "none"
+	knowledge   string      // folder with the user's notes
+	transcripts transcripts // saved conversations
 }
 
 func (s *server) handler() http.Handler {
@@ -41,6 +42,11 @@ func (s *server) handler() http.Handler {
 	mux.HandleFunc("POST /api/interview/question", s.nextQuestion)
 	mux.HandleFunc("POST /api/interview/feedback", s.feedback)
 	mux.HandleFunc("POST /api/interview/story", s.story)
+	mux.HandleFunc("GET /api/transcripts", s.listTranscripts)
+	mux.HandleFunc("GET /api/transcripts/{id}", s.withTranscript(s.getTranscript))
+	mux.HandleFunc("PUT /api/transcripts/{id}", s.withTranscript(s.saveTranscript))
+	mux.HandleFunc("DELETE /api/transcripts/{id}", s.withTranscript(s.deleteTranscript))
+	mux.HandleFunc("POST /api/transcripts/{id}/summary", s.withTranscript(s.summarize))
 	return guard(mux)
 }
 
@@ -209,7 +215,9 @@ func readTurn(w http.ResponseWriter, r *http.Request) (in turn, ok bool) {
 
 // relay streams Claude's reply to the page as one JSON object per line:
 // {"type":"delta","text":...}, then {"type":"done"} or {"type":"error","message":...}.
-func (s *server) relay(w http.ResponseWriter, r *http.Request, system, prompt string) {
+// It returns the text, and whether the reply arrived whole.
+func (s *server) relay(w http.ResponseWriter, r *http.Request, system, prompt string) (string, bool) {
+	var full strings.Builder
 	rc := http.NewResponseController(w)
 	enc := json.NewEncoder(w)
 	started := false
@@ -225,14 +233,15 @@ func (s *server) relay(w http.ResponseWriter, r *http.Request, system, prompt st
 	}
 
 	err := s.claude.stream(r.Context(), system, prompt, func(t string) error {
+		full.WriteString(t)
 		return send(map[string]string{"type": "delta", "text": t})
 	})
 	if err == nil {
 		send(map[string]string{"type": "done"})
-		return
+		return full.String(), true
 	}
 	if r.Context().Err() != nil {
-		return // the page went away
+		return "", false // the page went away
 	}
 	msg := "เกิดข้อผิดพลาดในแอป ลองใหม่อีกครั้ง"
 	var ce *claudeError
@@ -248,17 +257,22 @@ func (s *server) relay(w http.ResponseWriter, r *http.Request, system, prompt st
 			status = http.StatusServiceUnavailable
 		}
 		writeError(w, status, msg)
-		return
+		return "", false
 	}
 	send(map[string]string{"type": "error", "message": msg})
+	return "", false
 }
 
 func readJSON(w http.ResponseWriter, r *http.Request, v any) bool {
+	return readJSONUpTo(w, r, v, 256<<10)
+}
+
+func readJSONUpTo(w http.ResponseWriter, r *http.Request, v any, limit int64) bool {
 	if mt, _, _ := mime.ParseMediaType(r.Header.Get("Content-Type")); mt != "application/json" {
 		writeError(w, http.StatusUnsupportedMediaType, "ต้องส่งเป็น JSON")
 		return false
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 256<<10)).Decode(v); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, limit)).Decode(v); err != nil {
 		writeError(w, http.StatusBadRequest, "อ่านข้อมูลที่ส่งมาไม่ได้")
 		return false
 	}

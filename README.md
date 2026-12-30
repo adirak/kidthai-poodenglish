@@ -19,6 +19,8 @@
 **ประชุม**
 - ฟังอีกฝ่าย: ถอดเสียงอังกฤษสด พร้อมคำแปลไทยใต้ข้อความ
 - ช่วยพูด: พิมพ์หรือพูดไทย ได้อังกฤษง่ายๆ ไม่เกิน 2 ประโยค พร้อมคำอ่านและเสียงอ่าน
+- แยกคนพูด: สอนให้จำเสียงคุณราว 20 วินาที แล้วแอปจะติดป้าย "เขาถาม" / "เราตอบ" ให้ กดป้ายเพื่อแก้
+- บันทึกและสรุป: เก็บบทสนทนาเป็นข้อความ เปิดดู สรุปเป็นไทย หรือลบได้ในหน้าประวัติ
 - แนะคำตอบ: แนะจากไฟล์ของคุณเท่านั้น ถ้าไม่มีข้อมูลจะบอกว่าไม่มี กดเอง หรือเปิดสวิตช์ "อัตโนมัติ"
 
 **ซ้อมสัมภาษณ์**
@@ -53,12 +55,15 @@ go run .
 - Chrome ส่งเสียงจากไมค์ไปถอดคำที่ Google ส่วนการแปลอังกฤษเป็นไทยทำในเครื่อง
 - ข้อความที่กดแปลจะส่งไปที่ Claude
 - เมื่อแนะคำตอบหรือซ้อมสัมภาษณ์ จะส่งไฟล์ในคลังความรู้กับบทสนทนาที่เกี่ยวข้องไปที่ Claude ด้วย
-- แอปไม่บันทึกเสียงหรือบทสนทนาลงดิสก์ และเปิดให้เข้าได้จากเครื่องนี้เท่านั้น
+- เปิดสวิตช์ "บันทึก" (เปิดอยู่แต่แรก) ข้อความในหน้าประชุมจะเก็บใน `private/transcripts/` ของเครื่องนี้ ไม่เก็บเสียง ควรบอกอีกฝ่ายก่อน กดสรุปแล้วบทสนทนานั้นจะส่งไปที่ Claude
+- การจำเสียงเก็บเป็นตัวเลขลักษณะเสียงใน Chrome ของเครื่องนี้ ลบได้จากปุ่ม "เสียงผม"
+- เปิดให้เข้าได้จากเครื่องนี้เท่านั้น
 - `private/` และ `.env` อยู่ใน `.gitignore`
 
 ### ข้อจำกัด
 - แอปฟังจากไมค์ จะไม่ได้ยินเสียงที่ออกหูฟัง ให้เปิดเสียงประชุมออกลำโพง
 - ฟังได้ทีละภาษา ระหว่างพูดไทยหรือเปิดเสียงอ่าน แอปจะหยุดฟังอีกฝ่ายชั่วคราว
+- การแยกคนพูดผิดได้ โดยเฉพาะเสียงคล้ายกันหรือพูดแทรกกันโดยไม่เว้นจังหวะ
 - AI ผิดได้ อ่านความหมายไทยก่อนพูด และเช็กก่อนว่างานนั้นอนุญาตให้ใช้ AI ช่วย
 
 ## English
@@ -70,6 +75,8 @@ A web app that runs on your own Mac, for Thai speakers who know the answer but c
 **Meeting**
 - Listen: live English transcript with a Thai translation under each message.
 - Speak: type or say it in Thai, get at most two simple English sentences with a Thai-script reading and audio.
+- Tell speakers apart: teach it your voice for about 20 seconds and it labels each message as theirs or yours. Press a label to correct it.
+- Save and summarize: conversations are kept as text; read, summarize in Thai or delete them on the history page.
 - Suggest an answer: drawn only from your own files, and it says so when they do not cover the question. Press the button, or switch on "อัตโนมัติ" (automatic).
 
 **Interview practice**
@@ -104,11 +111,14 @@ Put files in `private/knowledge/`, which is created on first run.
 - Chrome sends microphone audio to Google for transcription. English-to-Thai translation runs on your Mac.
 - Text you ask to translate goes to Claude.
 - Answer suggestions and interview practice also send your knowledge files and the relevant conversation to Claude.
-- The app writes no audio or conversation to disk and accepts connections from this machine only.
+- While the "บันทึก" (record) switch is on, which is the default, the meeting page saves its text to `private/transcripts/` on this machine. Audio is never saved. Tell the other side first. Asking for a summary sends that conversation to Claude.
+- Your voice is remembered as numbers describing its sound, in Chrome on this machine. Delete it from the "เสียงผม" (my voice) button.
+- The app accepts connections from this machine only.
 - `private/` and `.env` are in `.gitignore`.
 
 ### Limits
 - It hears through the microphone, not your headphones, so play the meeting through speakers.
+- Speaker labels can be wrong, above all with similar voices or when people talk without a pause between them.
 - It listens to one language at a time and pauses while you speak Thai or play audio.
 - AI makes mistakes. Read the Thai meaning before you speak, and check that AI help is allowed where you use it.
 

@@ -11,7 +11,7 @@
 <body data-mic="off" data-lang="en">
 <header>
   <h1><img src="icon.svg" alt="" width="34" height="34"><span>KidThai PoodEnglish</span></h1>
-  <nav><a href="./" aria-current="page">ประชุม</a><a href="practice.html">ซ้อมสัมภาษณ์</a></nav>
+  <nav><a href="./" aria-current="page">ประชุม</a><a href="practice.html">ซ้อมสัมภาษณ์</a><a href="history.html">ประวัติ</a></nav>
   <p id="mic-state" role="status">ไมค์ปิดอยู่</p>
   <button id="power"><svg aria-hidden="true"><use href="icons.svg#i-mic"/></svg><span>เริ่มฟัง</span></button>
   <button id="switch" aria-label="สลับไปพูดไทย">
@@ -22,8 +22,12 @@
   <section id="hear" aria-labelledby="hear-title">
     <div class="bar">
       <h2 id="hear-title">ฟังอีกฝ่าย</h2>
+      <label class="toggle rec"><input type="checkbox" id="record" role="switch">บันทึก</label>
+      <button id="voice" class="quiet"></button>
+      <button id="summary" class="quiet">สรุป</button>
       <button id="clear" class="quiet">ล้างจอ</button>
     </div>
+    <p id="save-msg" class="notice" role="alert" hidden></p>
     <p id="mic-msg" class="notice" role="alert" hidden></p>
     <div id="tr-msg" class="notice info" role="status" hidden>
       <span></span>
@@ -52,6 +56,20 @@
     </form>
   </section>
 </main>
-<footer>Chrome ส่งเสียงจากไมค์ไปถอดคำที่ Google · ข้อความที่กดแปลจะส่งไปที่ Claude · เมื่อแนะคำตอบ จะส่งสิ่งที่ได้ยินล่าสุดกับคลังความรู้ไปที่ Claude ด้วย · แอปนี้ไม่บันทึกเสียงหรือบทสนทนา</footer>
+<footer>Chrome ส่งเสียงจากไมค์ไปถอดคำที่ Google · ข้อความที่กดแปลจะส่งไปที่ Claude · เมื่อแนะคำตอบหรือสรุป จะส่งบทสนทนาไปที่ Claude ด้วย · เปิด “บันทึก” แล้วข้อความเก็บไว้ในเครื่องนี้เท่านั้น ไม่เก็บเสียง ควรบอกอีกฝ่ายก่อน</footer>
+<dialog id="teach" aria-labelledby="teach-title">
+  <h2 id="teach-title">สอนให้แอปจำเสียงผม</h2>
+  <p>กดเริ่ม แล้วอ่านออกเสียงด้วยเสียงปกติราว 20 วินาที ในห้องเงียบๆ คนเดียว อ่านจบแล้วแถบยังไม่เต็มให้อ่านซ้ำ</p>
+  <blockquote lang="en">Hello, thank you for your time today. I like building things that people really use. First, I make a plan. Then I do one small task at a time.</blockquote>
+  <blockquote>ทุกเช้าผมดื่มกาแฟ อ่านข่าว แล้ววางแผนงานของวันนี้ ทีมของผมเล็ก เราเลยคุยกันบ่อยและช่วยกันเวลามีเรื่องยาก</blockquote>
+  <progress id="lesson-bar" max="1" value="0" hidden></progress>
+  <p id="lesson-msg" role="status"></p>
+  <div class="act">
+    <button id="lesson-go">เริ่มอ่าน</button>
+    <button id="lesson-close">ปิด</button>
+    <button id="forget" class="quiet" hidden>ลบเสียงที่จำไว้</button>
+  </div>
+  <p class="small">เก็บเป็นตัวเลขลักษณะเสียงใน Chrome ของเครื่องนี้ ไม่เก็บไฟล์เสียงและไม่ส่งไปไหน</p>
+</dialog>
 </body>
 </html>

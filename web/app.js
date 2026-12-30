@@ -1,6 +1,8 @@
 import { $, button, createSpeaker, el, missingInfo, notice, splitReply, streamReply } from './common.js';
+import { Recorder } from './recorder.js';
 import { Listener, supported } from './speech.js';
 import { EnToThai } from './translator.js';
+import { Ear, examplesFrom, Speakers } from './voice.js';
 
 const chat = $('chat');
 const cards = $('cards');
@@ -48,16 +50,19 @@ const translator = new EnToThai({
 });
 
 const LIVE_EVERY = 600; // ms between translations of a sentence still being spoken
-const heard = []; // the last things said, for answer suggestions
+const heard = []; // the last messages, for answer suggestions
 let autoTimer = 0;
-let live = null; // the message being spoken now: { root, en, th }
+let live = null; // the message being spoken now: { root, en, th, tag, who, line, example }
 let liveTimer = 0;
 
 function openMessage() {
   chat.querySelector('.empty')?.remove();
-  const m = { root: el('div', 'msg live'), en: el('p', 'en'), th: el('p', 'th') };
+  const m = { root: el('div', 'msg live'), en: el('p', 'en'), th: el('p', 'th'), who: '', line: null, example: null };
+  m.tag = button('', () => correct(m));
+  m.tag.className = 'who';
+  m.tag.hidden = true;
   m.en.lang = 'en';
-  m.root.append(m.en, m.th);
+  m.root.append(m.tag, m.en, m.th);
   chat.append(m.root);
   return m;
 }
@@ -66,12 +71,20 @@ function translateMessage(m, isFinal) {
   translator.add(m, m.en.textContent, (result) => follow(chat, () => {
     if (result !== null) m.th.textContent = result;
     else if (isFinal) m.th.textContent = '(แปลข้อความนี้ไม่สำเร็จ)';
+    if (m.line && result !== null) {
+      m.line.th = result;
+      recorder.save();
+    }
   }));
 }
 
 function showInterim(text) {
   if (!text) return;
   clearTimeout(autoTimer); // still talking
+  const now = performance.now();
+  // Words show up about a second after they are said.
+  if (!live) spokeFrom = Math.max(spokeTo, now - 1200);
+  if (text !== live?.en.textContent) spokeTo = now;
   follow(chat, () => {
     live ??= openMessage();
     live.en.textContent = text;
@@ -87,23 +100,169 @@ function addHeard(text) {
   liveTimer = 0;
   const m = live;
   live = null;
+  const msg = m ?? openMessage();
+  if (!m) {
+    spokeFrom = Math.max(spokeTo, performance.now() - 4000);
+    spokeTo = performance.now();
+  }
+  msg.example = ear.example(spokeFrom, spokeTo);
+  recognize(msg, text);
+  if ($('record').checked) {
+    msg.line = { who: msg.who, en: text, th: '' };
+    recorder.add(msg.line);
+  }
   follow(chat, () => {
-    const msg = m ?? openMessage();
     msg.en.textContent = text;
     msg.root.classList.remove('live');
     msg.th.textContent ||= '…';
     translateMessage(msg, true);
   });
-  heard.push(text);
+  heard.push(msg);
   heard.splice(0, heard.length - 12);
-  considerAnswer(text);
+  considerAnswer(msg);
 }
+
+// ---- Who is speaking ----
+
+const VOICE = 'myVoice';
+let spokeFrom = 0; // when the current message was said
+let spokeTo = 0;
+const ear = new Ear();
+let speakers = new Speakers(savedVoice());
+
+function savedVoice() {
+  try {
+    const v = JSON.parse(localStorage.getItem(VOICE));
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+function keepVoice() {
+  localStorage.setItem(VOICE, JSON.stringify(speakers.mine));
+}
+
+function setWho(m, who, sure) {
+  m.who = who;
+  m.root.dataset.who = who;
+  m.tag.hidden = false;
+  m.tag.textContent = who === 'me' ? 'เราตอบ' : who === 'them' ? 'เขาถาม' : 'ใครพูด?';
+  if (who && !sure) m.tag.textContent += ' ?';
+  m.tag.title = 'กดเพื่อสลับว่าใครพูด แอปจะจำเสียงจากที่แก้';
+  if (m.line) m.line.who = who;
+}
+
+function recognize(m, text) {
+  // Reading a suggestion aloud is certainly the user: a free lesson.
+  const reading = isMyOwnVoice(text);
+  const { who, sure } = reading ? { who: 'me', sure: true } : speakers.judge(m.example);
+  setWho(m, who, sure);
+  if (!speakers.ready || !sure) return;
+  if (who === 'them') speakers.learn(m.example, 'them');
+  else if (reading && text.split(/\s+/).length >= 6) {
+    speakers.learn(m.example, 'me');
+    keepVoice();
+  }
+}
+
+function correct(m) {
+  const who = m.who === 'me' ? 'them' : 'me';
+  setWho(m, who, true);
+  if (speakers.ready) {
+    speakers.learn(m.example, who);
+    keepVoice();
+  }
+  recorder.save();
+  if (who === 'them' && m === heard.at(-1)) considerAnswer(m);
+}
+
+const LESSON_FRAMES = 700; // about 11 seconds of voice, 20 seconds of reading
+let lesson = null; // { from, timer, wasOn }
+
+function showVoice() {
+  $('voice').textContent = speakers.ready ? 'เสียงผม ✓' : 'สอนเสียงผม';
+  $('forget').hidden = !speakers.ready;
+}
+
+function endLesson(message) {
+  if (!lesson) return;
+  clearInterval(lesson.timer);
+  const { wasOn } = lesson;
+  lesson = null;
+  if (!micOn) ear.stop();
+  $('lesson-go').hidden = false;
+  $('lesson-bar').hidden = true;
+  if (message) $('lesson-msg').textContent = message;
+  if (wasOn) listener.resume();
+}
+
+$('voice').addEventListener('click', () => {
+  $('lesson-msg').textContent = speakers.ready ? 'แอปรู้จักเสียงคุณแล้ว ถ้าแยกผิดบ่อย สอนใหม่ได้' : '';
+  $('teach').showModal();
+});
+$('lesson-go').addEventListener('click', async () => {
+  $('lesson-msg').textContent = 'กำลังเปิดไมค์…';
+  try {
+    await ear.start();
+  } catch {
+    $('lesson-msg').textContent = 'เปิดไมค์ไม่ได้ กดไอคอนข้างช่องที่อยู่เว็บเพื่ออนุญาตไมค์ แล้วลองใหม่';
+    return;
+  }
+  if (!$('teach').open) {
+    if (!micOn) ear.stop();
+    return;
+  }
+  const from = performance.now();
+  lesson = { wasOn: micOn };
+  if (micOn) listener.pause();
+  $('lesson-go').hidden = true;
+  $('lesson-bar').hidden = false;
+  $('lesson-msg').textContent = 'กำลังฟัง… อ่านไปเรื่อยๆ จนแถบเต็ม';
+  lesson.timer = setInterval(() => {
+    const frames = ear.frames(from, Infinity);
+    $('lesson-bar').value = frames.length / LESSON_FRAMES;
+    if (frames.length >= LESSON_FRAMES) {
+      speakers = new Speakers(examplesFrom(frames));
+      keepVoice();
+      showVoice();
+      endLesson('จำเสียงได้แล้ว ปิดหน้าต่างนี้ได้เลย');
+    } else if (performance.now() - from > 90000) {
+      endLesson('ได้ยินเสียงน้อยไป ขยับใกล้ไมค์แล้วลองใหม่');
+    }
+  }, 200);
+});
+$('teach').addEventListener('close', () => endLesson(''));
+$('lesson-close').addEventListener('click', () => $('teach').close());
+$('forget').addEventListener('click', () => {
+  localStorage.removeItem(VOICE);
+  speakers = new Speakers();
+  showVoice();
+  $('lesson-msg').textContent = 'ลบเสียงที่จำไว้แล้ว';
+});
+showVoice();
+
+// ---- Keep the conversation on this machine ----
+
+const recorder = new Recorder({
+  state(ok) { notice($('save-msg'), ok ? '' : 'บันทึกบทสนทนาลงเครื่องไม่ได้ เช็กว่าโปรแกรมยังรันอยู่ แอปจะลองใหม่เมื่อมีคนพูดต่อ'); },
+});
+$('record').checked = localStorage.getItem('record') !== '0';
+$('record').addEventListener('change', () => localStorage.setItem('record', $('record').checked ? '1' : '0'));
+$('summary').addEventListener('click', async () => {
+  const { id } = recorder;
+  // Opened first: Chrome blocks new tabs that do not follow a click directly.
+  const tab = window.open('about:blank', '_blank');
+  await recorder.save();
+  tab.location = id ? `history.html#${id}` : 'history.html';
+});
 
 $('clear').addEventListener('click', () => {
   translator.clear();
   clearTimeout(autoTimer);
   heard.length = 0;
   live = null;
+  recorder.reset(); // what was saved stays; new words start a new conversation
   chat.replaceChildren();
 });
 
@@ -117,11 +276,12 @@ let spoken = false;
 const listener = new Listener({
   state(name) {
     micOn = name !== 'off';
-    const who = lang === 'en' ? 'อังกฤษ (อีกฝ่าย)' : 'ไทย (ผม)';
+    const who = lang === 'en' ? 'อังกฤษ' : 'ไทย';
     $('mic-state').textContent =
-      name === 'on' ? `กำลังฟัง: ${who}` : name === 'connecting' ? `กำลังต่อไมค์: ${who}`
+      name === 'on' ? `กำลังฟัง${who}` : name === 'connecting' ? 'กำลังต่อไมค์'
         : name === 'paused' ? 'พักไมค์ระหว่างอ่านออกเสียง' : 'ไมค์ปิดอยู่';
     document.body.dataset.mic = name;
+    if (!micOn && !lesson) ear.stop();
     document.body.dataset.lang = lang;
     $('power').querySelector('span').textContent = micOn ? 'หยุดฟัง' : 'เริ่มฟัง';
     $('power').querySelector('use').setAttribute('href', micOn ? 'icons.svg#i-stop' : 'icons.svg#i-mic');
@@ -160,6 +320,8 @@ function listen(next) {
   lang = next;
   translator.prepare();
   listener.start(lang);
+  // Only for telling voices apart: listening works without it.
+  ear.start().catch(() => {});
 }
 
 $('power').addEventListener('click', () => {
@@ -254,13 +416,14 @@ let current = null; // the suggestion being written: { abort, card }
 
 async function suggest() {
   clearTimeout(autoTimer);
-  const lines = live ? [...heard, live.en.textContent] : [...heard];
+  const said = live ? [...heard, live] : [...heard];
+  const lines = said.map((m) => (m.who ? `[${m.who}] ` : '') + m.en.textContent);
   while (lines.length > 1 && lines.join('').length > 6000) lines.shift();
   if (current) { // a newer question replaces an unfinished suggestion
     current.abort.abort();
     current.card.remove();
   }
-  const last = lines.at(-1);
+  const last = said.findLast((m) => m.who !== 'me')?.en.textContent;
   const card = addCard(last ? `เขาถาม: ${last}` : 'แนะคำตอบ');
   const mine = current = { abort: new AbortController(), card };
   card.reset();
@@ -288,9 +451,9 @@ function isMyOwnVoice(text) {
   return said.length > 2 && said.filter((w) => mine.has(w)).length / said.length > 0.7;
 }
 
-function considerAnswer(text) {
+function considerAnswer(m) {
   clearTimeout(autoTimer);
-  if ($('auto').checked && QUESTION.test(text) && !isMyOwnVoice(text)) autoTimer = setTimeout(suggest, 1000);
+  if ($('auto').checked && m.who !== 'me' && QUESTION.test(m.en.textContent)) autoTimer = setTimeout(suggest, 1000);
 }
 
 $('answer').addEventListener('click', suggest);

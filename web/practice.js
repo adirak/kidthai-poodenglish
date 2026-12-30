@@ -129,7 +129,7 @@ async function ask() {
 function hintButton(b, asked) {
   const { signal } = round;
   // The last answers explain follow-ups such as "How did you do that?"
-  const heard = [...turns.slice(-2).flatMap((t) => [t.question, t.answer.slice(0, 1500)]), asked];
+  const heard = [...turns.slice(-2).flatMap((t) => [`[them] ${t.question}`, t.answer && `[me] ${t.answer.slice(0, 1500)}`]), `[them] ${asked}`];
   const ask = button('ช่วยคิดคำตอบ', async () => {
     ask.disabled = true;
     b.root.querySelector('.hint')?.remove();

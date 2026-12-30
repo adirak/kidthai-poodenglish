@@ -67,7 +67,9 @@ func (c *claudeCLI) stream(ctx context.Context, system, prompt string, onText fu
 	// The prompt goes through stdin so it never shows up in the process list.
 	cmd.Stdin = strings.NewReader(prompt)
 	cmd.Dir = os.TempDir()
-	cmd.Env = cliEnv(os.Environ())
+	// Without this, a line describing each conversation stays in ~/.claude, even
+	// though the session itself is not saved.
+	cmd.Env = append(cliEnv(os.Environ()), "CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1")
 	cmd.WaitDelay = 2 * time.Second
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {

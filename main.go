@@ -32,7 +32,7 @@ func main() {
 	}
 	srv := &http.Server{
 		Addr:              listenAddr,
-		Handler:           (&server{claude: claude, backend: backend, knowledge: knowledgeDir}).handler(),
+		Handler:           (&server{claude: claude, backend: backend, knowledge: knowledgeDir, transcripts: transcripts{dir: transcriptsDir}}).handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 	log.Printf("เปิด Chrome ที่ http://%s", listenAddr)

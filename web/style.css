@@ -82,6 +82,24 @@ progress { width: 100%; display: block; accent-color: var(--en-fill); }
 .msg .en { font-size: 28px; line-height: 1.35; font-weight: 500; }
 .msg .th { font-size: 21px; line-height: 1.55; color: var(--en); margin-top: 2px; }
 .msg:not(:last-child) .en { color: var(--soft); }
+.who { min-height: 28px; padding: 0 12px; margin-bottom: 4px; font-size: 14px; border-radius: 14px; background: var(--well); color: var(--soft); }
+.msg[data-who="them"] .who { background: var(--en-tint); color: var(--en); }
+.msg[data-who="me"] { align-self: flex-end; max-width: 88%; background: var(--th-tint); border-radius: 16px; padding: 10px 16px; }
+.msg[data-who="me"] .who { background: var(--panel); color: var(--th); }
+.msg[data-who="me"] .en { font-size: 21px; }
+.msg[data-who="me"] .th { font-size: 17px; color: var(--th); }
+#hear h2 { margin-right: auto; }
+.bar { gap: 4px; }
+.rec { font-weight: 600; margin-right: 6px; }
+.rec input[role=switch]:checked { background: #d63a30; }
+
+dialog { width: min(560px, calc(100vw - 32px)); border: 0; border-radius: 20px; padding: 22px 26px; background: var(--panel); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog > * + * { margin-top: 12px; }
+dialog .act { display: flex; flex-wrap: wrap; gap: 8px; }
+#lesson-go { background: var(--th-fill); color: var(--on-fill); }
+blockquote { margin: 12px 0 0; padding: 12px 16px; background: var(--well); border-radius: 14px; font-size: 20px; line-height: 1.5; }
+.small { font-size: 14px; color: var(--soft); }
 .msg.live { background: var(--well); border-radius: 14px; padding: 12px 16px; }
 
 /* Right: what I say */
@@ -145,6 +163,19 @@ footer { padding: 10px 22px 12px; font-size: 13px; line-height: 1.5; color: var(
 .hint .read { color: var(--th); font-size: 19px; }
 .hint .act button { background: var(--panel); }
 .review .read { color: var(--th); font-size: 19px; }
+/* Saved conversations */
+.item { display: flex; align-items: center; gap: 8px; }
+.item > :first-child { flex: 1; justify-content: flex-start; text-align: left; white-space: normal; border-radius: 16px; padding: 10px 18px; }
+.item small { display: block; font-weight: 400; color: var(--soft); }
+.sum { background: var(--well); border-radius: 16px; padding: 14px 20px; }
+.sum h3 { font-size: 17px; margin: 14px 0 2px; color: var(--th); }
+.sum h3:first-child { margin-top: 0; }
+.sum p.li { padding-left: 1.1em; text-indent: -1.1em; }
+.history .msg .en { font-size: 20px; color: var(--ink); }
+.history .msg .th { font-size: 17px; }
+.history .act { display: flex; flex-wrap: wrap; gap: 8px; }
+.history .main { background: var(--th-fill); color: var(--on-fill); }
+.history .who { display: inline-block; line-height: 28px; font-weight: 600; }
 dl { margin: 12px 0 0; }
 dt { font-weight: 700; font-size: 16px; }
 dd { margin: 0 0 10px; }
@@ -185,7 +216,10 @@ dd { margin: 0 0 10px; }
   main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1.6fr); gap: 10px; padding: 0 12px; }
   section { padding: 8px 14px 12px; gap: 8px; border-radius: 16px; }
   .bar { min-height: 34px; }
-  #say .bar { display: none; }
+  #say .bar, #hear h2 { display: none; }
+  #hear .bar { justify-content: flex-start; }
+  #hear .bar .quiet { padding: 2px 10px; font-size: 16px; }
+  #clear { margin-left: auto; }
   .msg .en { font-size: 24px; }
   .msg .th { font-size: 19px; }
   .card:last-child { padding: 12px 16px; }
